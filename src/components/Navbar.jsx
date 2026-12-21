@@ -5,9 +5,23 @@ import { Menu, X, Phone, MessageCircle } from 'lucide-react'
 const number = '+91 91000 00000'
 const digits = number.replace(/\D/g, '')
 
+const logoSources = [
+  'https://jgugpbwgmdsrxzvfcwyi.supabase.co/storage/v1/object/public/ogmemories-media/branding/logo.png',
+  '/og-memories.png',
+  '/mark.svg',
+]
+
 export function Logo() {
+  const [srcIndex, setSrcIndex] = useState(0)
   return <Link to="/" className="logo">
-    <img src="/og-memories.png" width="68" height="68" alt="" />
+    <img
+      src={logoSources[srcIndex]}
+      width="68"
+      height="68"
+      alt=""
+      decoding="async"
+      onError={() => setSrcIndex(i => (i + 1 < logoSources.length ? i + 1 : i))}
+    />
     <span>OG MEMORIES<small>PRIVATE THEATRE &amp; CELEBRATIONS</small></span>
   </Link>
 }
