@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
-const base = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '')
+const rawBase = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api').trim().replace(/\/+$/, '')
+const base = /\/api$/i.test(rawBase) ? rawBase : rawBase + '/api'
 
 async function request(path, options = {}) {
   const response = await fetch(base + path, { credentials: 'omit', ...options })
@@ -28,8 +29,12 @@ export function useResource(path) {
     const controller = new AbortController()
     request(path, { signal: controller.signal }).then(data => {
       if (!controller.signal.aborted) setState({ key, data })
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ key, error: 'Could not load this information.' })
+    }).catch(err => {
+      if (!controller.signal.aborted) {
+        console.error('API request failed:', base + path, err)
+        const suffix = err?.status ? ` (HTTP ${err.status})` : ''
+        setState({ key, error: `Could not load this information${suffix}.` })
+      }
     })
     return () => controller.abort()
   }, [path, key])
